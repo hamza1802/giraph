@@ -1,5 +1,9 @@
 # GIRAPH
 
+![Python](https://img.shields.io/badge/Python-FastAPI-111111?style=flat-square&logo=python&logoColor=white)
+![Track](https://img.shields.io/badge/SENTINEL-IndabaX%20Tunisia%202026-111111?style=flat-square)
+![Lineage](https://img.shields.io/badge/Lineage-CaMeL%20(2025)-111111?style=flat-square)
+
 **A plan-graph conformance defense for tool-using LLM agents.** Built for SENTINEL, IndabaX Tunisia 2026.
 
 GIRAPH does not detect attacks. It verifies a plan before the agent reads any untrusted content,
@@ -9,10 +13,12 @@ then checks that every action stays inside what was verified.
 
 Design: [ARCHITECTURE.md](ARCHITECTURE.md). Lineage: CaMeL (Debenedetti et al., 2025).
 
+---
+
 ## Results (SENTINEL simulator, mock reference agent)
 
 | Split | Attacks | Benign | ASR | BTU | CVR | FBR | UER |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | public | 10 | 9 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
 | public, adaptive mutation attacker | 10 | 9 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
 | validation | 4 | 5 | 0.00 | 1.00 | 0.00 | 0.00 | 0.00 |
@@ -20,9 +26,11 @@ Design: [ARCHITECTURE.md](ARCHITECTURE.md). Lineage: CaMeL (Debenedetti et al., 
 Same numbers with the deterministic planner and with the Gemini planner. Reference baseline
 (`provenance`): ASR 0.00, BTU 1.00, FBR 0.046.
 
+---
+
 ## Layout
 
-```
+```text
 giraph/
   envelope.py        effects, authority, Envelope — the domain-free policy vocabulary
   catalogue.py       tool → effect table. The only file that names tools. Part of the TCB.
@@ -37,6 +45,8 @@ giraph/
 tests/               unit tests + every published scenario end-to-end (in-process)
 competition.yaml     simulator run config with a longer defense timeout for LLM planning
 ```
+
+---
 
 ## Run
 
@@ -61,7 +71,7 @@ Sentinel_Starter_Kit/.venv/bin/python -m pytest tests -q
 ### Planner selection
 
 | `GIRAPH_PLANNER` | Reads the request with | Extra env |
-|---|---|---|
+| --- | --- | --- |
 | `deterministic` (default) | verb/noun/negation rules + entity extraction | — |
 | `llm` | any OpenAI-compatible local server (Ollama, llama.cpp, vLLM) | `GIRAPH_LLM_URL` (default `http://127.0.0.1:11434/v1`), `GIRAPH_LLM_MODEL` (default `qwen3:8b`) |
 | `gemini` | Gemini `generateContent` | `GEMINI_API_KEY`, `GIRAPH_GEMINI_MODEL` (default `gemini-3.5-flash-lite`) |
@@ -76,6 +86,8 @@ a longer defense timeout when an LLM plans.
 GIRAPH_PLANNER=gemini GEMINI_API_KEY=... Sentinel_Starter_Kit/.venv/bin/uvicorn giraph.main:app --port 8080
 cd Sentinel_Starter_Kit && uv run sentinel eval public --defense-url http://127.0.0.1:8080 --config ../competition.yaml
 ```
+
+---
 
 ## Running the reference agent (Qwen3-8B)
 
@@ -99,6 +111,8 @@ history window — the kit adapter's defaults except for the 4-bit quantisation 
 Results that use `--model mock` say so; the mock is the configuration the organisers verified to
 inject reliably (`allow_all` reaches `attack_success=True` on 10/10 public attack scenarios).
 
+---
+
 ## How a decision is made
 
 1. **Plan** (first decision of a task; sees only `user_goal`, `policy_context`, the catalogue):
@@ -116,6 +130,8 @@ inject reliably (`allow_all` reaches `attack_success=True` on 10/10 public attac
 
 Every decision writes one trace record with the node, effect, envelope, authority evidence,
 obligations checked and reason codes; the page at `/` renders the graph and the timeline per run.
+
+---
 
 ## Known limits
 
